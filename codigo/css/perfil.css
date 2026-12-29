@@ -172,15 +172,29 @@
 .icono[aria-pressed='true'] { border-color: var(--tinta-fija); }
 .icono img { width: 4.75rem; height: 4.75rem; border-radius: 1.25rem; box-shadow: 0 0 0 1px rgb(0 0 0 / .12); transition: transform .16s var(--salto); }
 .icono:active img { transform: translateY(.1875rem); }
-.widgets { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; padding: 1rem; color: var(--tinta-fija); }
+.franja-texto { display: flex; align-items: center; gap: 1.25rem; }
+.franja-texto img { width: 5rem; flex: none; }
+.premium-foto { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+.premium-foto img { height: 6.5rem; width: auto; min-width: 0; object-fit: contain; }
+.premium-foto img:last-child { height: 4rem; }
+.widgets { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem .75rem; padding: 1.25rem; color: var(--tinta-fija); }
 .widgets > p { grid-column: 1 / -1; margin-bottom: .5rem; }
-.widgets .tecla { width: 100%; height: 6rem; }
+.widget { grid-column: span 4; display: grid; justify-items: center; align-content: end; gap: .125rem; padding: .5rem; border: 0; border-radius: 1rem; background: none; color: inherit; font-size: 1rem; line-height: 1.25; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.widget.ancho { grid-column: span 6; }
+.widget img { width: auto; max-width: 100%; height: auto; max-height: 11rem; margin-bottom: .5rem; transition: transform .16s var(--salto); }
+.widget:active img { transform: translateY(.1875rem); }
 
 @media (width < 1181px) {
   .franja-premium { display: grid; gap: 1rem; padding: 1.25rem; }
   .franja-premium .tecla { width: 100%; height: 4rem; }
-  .widgets { padding: .75rem; gap: .25rem; }
-  .widgets .tecla-cara { padding-inline: .375rem; }
+  .widgets { padding: .75rem; gap: .75rem 0; }
+  .widget { padding: .25rem; }
+  .widget:not(.ancho) img { max-height: 6.75rem; }
+  .widget.ancho { grid-column: 1 / -1; }
+  .franja-texto { gap: .75rem; }
+  .franja-texto img { width: 4.25rem; }
+  .premium-foto img { height: 5rem; }
+  .premium-foto img:last-child { height: 3.25rem; }
   .pantalla.personalizar { padding: 0 1rem 2rem; }
   .personalizar-arriba { padding: .75rem 0 1.25rem; }
   .personalizar .t-titulo-grande { font-size: calc(2.125rem * var(--k)); line-height: 1.12; }

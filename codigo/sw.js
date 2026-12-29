@@ -2,7 +2,7 @@
 // La primera vez guarda todos los archivos. Después siempre abre lo guardado, y cuando hay una versión nueva la app avisa.
 
 // <lista> La escribe herramientas/lista-sin-internet.mjs. No la cambies a mano.
-const VERSION = '3173ce2e4156';
+const VERSION = '058c72490575';
 const ARCHIVOS = [
   'contenido/etapa-1/1-1.js',
   'contenido/etapa-1/1-2.js',
@@ -83,6 +83,13 @@ const ARCHIVOS = [
   'img/teclas/tecla-500.webp',
   'img/teclas/tecla-700.webp',
   'img/teclas/tecla-800.webp',
+  'img/widget-dice.webp',
+  'img/widget-etapa.webp',
+  'img/widget-mini.webp',
+  'img/widget-racha.webp',
+  'img/widget-reto.webp',
+  'img/widget-semana.webp',
+  'img/widget-sigue.webp',
   'index.html',
   'js/adivina.js',
   'js/app.js',
@@ -118,6 +125,7 @@ const ARCHIVOS = [
   'js/reglas.js',
   'js/sonidos.js',
   'js/tema.js',
+  'js/widgets.js',
   'letras/figtree.woff2',
   'letras/lexend.woff2',
   'letras/lilita-one.woff2',
