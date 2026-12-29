@@ -1,0 +1,264 @@
+/* Lo que comparten todas las pantallas: colores, letras, teclas y ventanitas.
+   Los colores de verdad los pone js/tema.js. Estos son los de Sandía, para el primer instante. */
+
+/* --m es la medida de las teclas: 1rem, o menos cuando el teclado no cabe completo. Así todo se encoge parejo y ningún texto se corta. */
+@property --m { syntax: '<length>'; inherits: true; initial-value: 16px; }
+
+:root {
+  --m: 1rem;
+  --tapete: #ffc4d1; --hoja: #ffeaef; --panel: #ffffff; --hueco: #fcdce2; --linea: #eeb4c1;
+  --caja: #ffffff; --caja-canto: #e0a9b5;
+  --placa: #0f423b; --placa-honda: #01332d; --placa-linea: #34665e; --apagada: #3c635c; --carcasa: #335751;
+  --tinta: #0b3a34; --tinta-suave: #376059; --tinta-fija: #0b3a34; --claro-fijo: #fff2f5; --claro-suave: #b8d5cf;
+  --hecha: #2db898; --sigue: #ffc233; --porhacer: #edf1f0; --elegida: #ffb1c4; --tomate: #f2432f;
+  --bien: #2db898; --bien-fondo: #d0f5e8; --bien-texto: #05614e; --mal-fondo: #ffdbd5; --mal-texto: #a32a1a;
+  --cod-clave: #fe9cb6; --cod-numero: #ffc233; --cod-texto: #92e0c8;
+
+  --letra-titulo: 'National Park', 'Segoe UI', system-ui, sans-serif;
+  --letra-texto: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+  --letra-codigo: 'Red Hat Mono', Consolas, 'Roboto Mono', monospace;
+  --peso: 800;      /* qué tan gruesos van los títulos */
+  --peso-nom: 700;  /* y los nombres en las teclas */
+  --k: 1;           /* unas letras se ven más grandes que otras: esto las empareja */
+  --k-nom: 1;
+
+  --foco: var(--tinta);
+  --salto: cubic-bezier(.3, 1.5, .5, 1);
+}
+
+:root[data-letra='videojuego'] { --letra-titulo: 'Tektur', 'Segoe UI', sans-serif; --peso: 700; --peso-nom: 600; --k: .93; --k-nom: .93; }
+:root[data-letra='caricatura'] { --letra-titulo: 'Lilita One', 'Segoe UI', sans-serif; --peso: 400; --peso-nom: 400; --k: 1.02; --k-nom: 1.06; }
+:root[data-letra='codigo'] { --letra-titulo: 'Red Hat Mono', Consolas, monospace; --peso: 700; --peso-nom: 700; --k: .86; --k-nom: .86; }
+:root[data-letra='libro'] { --letra-titulo: 'Zilla Slab', Georgia, serif; --peso: 700; --peso-nom: 700; --k: 1.06; --k-nom: 1.1; }
+:root[data-letra='facil'] { --letra-titulo: 'Lexend', 'Segoe UI', sans-serif; --letra-texto: 'Lexend', 'Segoe UI', sans-serif; --peso: 700; --peso-nom: 600; --k: .89; --k-nom: .9; }
+
+:root[data-tamano='chico'] { font-size: 91%; }
+:root[data-tamano='grande'] { font-size: 114%; }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--tapete); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--tapete);
+  color: var(--tinta);
+  font: 400 1.125rem/1.6 var(--letra-texto);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: break-word;
+}
+body[data-fondo='hoja'] { background: var(--hoja); }
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+h1, h2, h3, h4 { font-size: inherit; font-weight: inherit; }
+ul, ol { list-style: none; }
+img { display: block; user-select: none; -webkit-user-drag: none; }
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: inherit; }
+
+.cargando { padding: 3rem 1.5rem; }
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- letras ---------- */
+
+.t-titulo-grande { font: var(--peso) calc(2.875rem * var(--k))/1.045 var(--letra-titulo); letter-spacing: -.02em; text-wrap: balance; }
+.t-titulo { font: var(--peso) calc(2.125rem * var(--k))/1.12 var(--letra-titulo); letter-spacing: -.015em; text-wrap: balance; }
+.t-subtitulo { font: var(--peso-nom) calc(1.4375rem * var(--k))/1.26 var(--letra-titulo); letter-spacing: -.005em; text-wrap: balance; }
+.t-fuerte { font-weight: 600; }
+.t-nota { font-size: .9375rem; line-height: 1.47; }
+.t-suave { color: var(--tinta-suave); }
+.claro-suave { color: var(--claro-suave); }
+strong { font-weight: 700; }
+
+code { font: 500 .9em var(--letra-codigo); background: var(--hueco); border-radius: .35em; padding: .08em .34em; white-space: pre-wrap; }
+code.junto { white-space: pre; }
+
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 6px; }
+h1:focus, h2:focus, main:focus { outline: none; }
+
+/* ---------- teclas ----------
+   Cada tecla es una sola imagen gris hecha en Blender. Se le pone encima el color (--tono) y se recorta con la misma imagen. */
+
+.tecla, .teclita, .interruptor i {
+  position: relative;
+  isolation: isolate;
+  --tono: var(--porhacer);
+  --mapa: url(../img/teclas/tecla-200.webp);
+}
+
+.tecla::before, .teclita::before, .interruptor i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--mapa) center / 100% 100% no-repeat, var(--tono);
+  background-blend-mode: hard-light;
+  -webkit-mask: var(--mapa) center / 100% 100% no-repeat;
+  mask: var(--mapa) center / 100% 100% no-repeat;
+  transition: background-color .18s;
+}
+
+[data-ancho='100'] { --mapa: url(../img/teclas/tecla-100.webp); }
+[data-ancho='125'] { --mapa: url(../img/teclas/tecla-125.webp); }
+[data-ancho='150'] { --mapa: url(../img/teclas/tecla-150.webp); }
+[data-ancho='175'] { --mapa: url(../img/teclas/tecla-175.webp); }
+[data-ancho='200'] { --mapa: url(../img/teclas/tecla-200.webp); }
+[data-ancho='225'] { --mapa: url(../img/teclas/tecla-225.webp); }
+[data-ancho='250'] { --mapa: url(../img/teclas/tecla-250.webp); }
+[data-ancho='300'] { --mapa: url(../img/teclas/tecla-300.webp); }
+[data-ancho='500'] { --mapa: url(../img/teclas/tecla-500.webp); }
+[data-ancho='700'] { --mapa: url(../img/teclas/tecla-700.webp); }
+[data-ancho='800'] { --mapa: url(../img/teclas/tecla-800.webp); }
+
+@media (width < 1181px) {
+  [data-tel='100'] { --mapa: url(../img/teclas/tecla-100.webp); }
+  [data-tel='125'] { --mapa: url(../img/teclas/tecla-125.webp); }
+  [data-tel='150'] { --mapa: url(../img/teclas/tecla-150.webp); }
+  [data-tel='175'] { --mapa: url(../img/teclas/tecla-175.webp); }
+  [data-tel='200'] { --mapa: url(../img/teclas/tecla-200.webp); }
+  [data-tel='250'] { --mapa: url(../img/teclas/tecla-250.webp); }
+  [data-tel='300'] { --mapa: url(../img/teclas/tecla-300.webp); }
+  [data-tel='500'] { --mapa: url(../img/teclas/tecla-500.webp); }
+}
+
+[data-tono='hecha'] { --tono: var(--hecha); }
+[data-tono='sigue'] { --tono: var(--sigue); }
+[data-tono='porhacer'] { --tono: var(--porhacer); }
+[data-tono='elegida'] { --tono: var(--elegida); }
+[data-tono='bien'] { --tono: var(--bien); }
+[data-tono='tomate'] { --tono: var(--tomate); }
+[data-tono='apagada'] { --tono: var(--apagada); }
+
+.tecla {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tinta-fija);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform .16s var(--salto);
+}
+.tecla[data-tono='apagada'] { color: var(--claro-fijo); }
+.tecla:hover::before { filter: brightness(1.045); }
+.tecla:active, .tecla.hundida { transform: translateY(.25rem); transition-duration: .04s; }
+.tecla.presionada { transform: translateY(.25rem); }
+.tecla.presionada:active { transform: translateY(.375rem); }
+.tecla:focus-visible { outline-offset: 2px; border-radius: .7rem; }
+.tecla[aria-disabled='true'] { cursor: default; transform: none; color: var(--tinta-suave); }
+.tecla[aria-disabled='true']::before { filter: none; opacity: .5; }
+
+/* La cara de arriba de la tecla ocupa el 68 % de la imagen. Ahí va el texto. */
+.tecla-cara { position: absolute; inset: 0 0 32%; display: flex; flex-direction: column; gap: calc(.1875 * var(--m)); padding: calc(.5 * var(--m)) calc(.9375 * var(--m)) 0; }
+.tecla-num { font: var(--peso) calc(1.3125 * var(--m) * var(--k))/1.05 var(--letra-titulo); letter-spacing: -.01em; }
+.tecla-nom { font: var(--peso-nom) calc(.78125 * var(--m) * var(--k-nom))/1.08 var(--letra-titulo); letter-spacing: -.01em; }
+
+.tecla.mapa .tecla-cara { padding-right: calc(.3125 * var(--m)); }
+.tecla.mapa[data-ancho='100'] .tecla-cara { padding-left: calc(.75 * var(--m)); }
+
+.tecla.accion .tecla-cara, .tecla.letra .tecla-cara, .tecla.barra .tecla-cara { align-items: center; justify-content: center; text-align: center; padding: calc(.25 * var(--m)) calc(.75 * var(--m)) 0; }
+.tecla.accion .tecla-num { font-size: calc(1.1875 * var(--m) * var(--k)); line-height: 1.16; }
+.tecla.letra .tecla-num { font-size: calc(2.125 * var(--m) * var(--k)); line-height: 1; }
+.tecla.letra .tecla-cara { padding-inline: .25rem; }
+.tecla.letra.larga .tecla-num { font-size: calc(1.5 * var(--m) * var(--k)); }
+.tecla .dibujo { width: 1.5rem; height: 1.5rem; }
+
+.teclita { display: inline-block; width: 1.5rem; height: 1.5rem; flex: none; }
+
+/* Interruptor sin tecla: lo que viene próximamente. */
+.interruptor { position: relative; display: block; aspect-ratio: 200 / 177; height: 100%; flex: none; }
+.interruptor.doble { aspect-ratio: 400 / 177; }
+.interruptor i { position: absolute; inset: 0; --mapa: url(../img/teclas/sw-carcasa.webp); --tono: var(--carcasa); }
+.interruptor i + i { --mapa: url(../img/teclas/sw-cruz.webp); --tono: var(--tallo, var(--hecha)); }
+.interruptor.doble i { --mapa: url(../img/teclas/sw2-carcasa.webp); }
+.interruptor.doble i + i { --mapa: url(../img/teclas/sw2-cruz.webp); }
+
+/* ---------- dibujos ---------- */
+
+.dibujo { display: block; flex: none; width: 1.5rem; height: 1.5rem; }
+.corazones { display: inline-flex; gap: .25rem; }
+.dibujo.lleno { color: var(--tomate); }
+.dibujo.vacio { color: var(--linea); }
+
+/* ---------- la placa del teclado ---------- */
+
+.placa { background: var(--placa); color: var(--claro-fijo); border-radius: 1rem; --foco: var(--claro-fijo); }
+.placa .tecla:not([data-tono='apagada']), .placa .tecla[aria-disabled='true'] { color: var(--tinta-fija); }
+
+/* ---------- ventanitas y avisos ---------- */
+
+.ventana {
+  width: min(35rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 1.75rem;
+  background: var(--panel);
+  color: var(--tinta);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ventana::backdrop { background: color-mix(in srgb, var(--placa-honda) 72%, transparent); }
+.ventana-dentro { display: flex; flex-direction: column; gap: 1.125rem; padding: 2rem; }
+.ventana-teclas { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.ventana-teclas .tecla { flex: 1 1 11rem; height: 4.75rem; }
+.ventana[open] { animation: subir .28s var(--salto); }
+@keyframes subir { from { transform: translateY(1.5rem); opacity: 0; } }
+
+.aviso {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: .75rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--placa-honda);
+  color: var(--claro-fijo);
+  --foco: var(--claro-fijo);
+  animation: subir .28s var(--salto);
+}
+.aviso .tecla { flex: none; width: 9rem; height: 3.5rem; }
+.aviso:not(:has(.tecla)) { pointer-events: none; }
+
+/* ---------- formularios ---------- */
+
+.campo { display: flex; flex-direction: column; gap: .375rem; }
+.campo label { font-weight: 600; }
+.campo input, .campo textarea {
+  width: 100%;
+  padding: .6875rem .875rem;
+  border: 2px solid var(--linea);
+  border-radius: .75rem;
+  background: var(--hoja);
+  color: var(--tinta);
+  resize: vertical;
+}
+.campo input:focus, .campo textarea:focus { outline: 3px solid var(--foco); outline-offset: 1px; }
+
+.enlace { padding: 0; border: 0; background: none; font-weight: 600; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; text-align: left; }
+
+/* ---------- pocas animaciones ---------- */
+
+:root[data-animaciones='pocas'] *, :root[data-animaciones='pocas'] *::before, :root[data-animaciones='pocas'] *::after,
+:root[data-animaciones='pocas'] ::backdrop {
+  animation-duration: .01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}

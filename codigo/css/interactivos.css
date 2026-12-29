@@ -1,0 +1,125 @@
+/* Las animaciones que responden dentro de una lección. */
+
+.traza, .explora, .vueltas, .maquina, .fila-lista { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: 1.5rem; }
+.traza-dice, .vueltas-dice, .fila-aviso, .maquina-dice { font-size: 1rem; line-height: 1.5; }
+.placa code { background: var(--placa-honda); }
+.placa .codigo code { background: none; }
+
+/* ---------- renglón por renglón ---------- */
+
+/* Se aparta desde el principio el lugar de todas las variables y renglones que van a salir (--cajas y --sale), para que los botones no se muevan. */
+.traza { container-type: inline-size; }
+.traza-arriba { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.traza .renglon { margin: 0 -.5rem; padding-right: .5rem; padding-left: 2.625rem; border-radius: .375rem; }
+.traza .renglon::before { left: .5rem; }
+.traza .corre { background: var(--sigue); color: var(--tinta-fija); }
+.traza .corre::before, .traza .corre span { color: inherit; }
+.traza-lado { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 1.25rem; }
+.traza-lado > div { display: grid; gap: .5rem; align-content: start; min-width: 0; }
+@container (width >= 38rem) {
+  .traza-arriba { grid-template-columns: minmax(0, 1fr) 11.5rem; }
+  .traza-lado { grid-template-columns: minmax(0, 1fr); }
+}
+.cajas { display: grid; gap: .375rem; min-height: calc(var(--cajas) * 2.725rem - .375rem); align-content: start; }
+.cajas > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; column-gap: .75rem; padding: .375rem .75rem; border-radius: .625rem; background: var(--placa-honda); font: 500 1rem/1.6 var(--letra-codigo); }
+.cajas dt { color: var(--claro-suave); }
+.cajas dd { min-width: 0; margin-left: auto; overflow-wrap: anywhere; text-align: right; }
+.cajas .cambia { background: var(--elegida); color: var(--tinta-fija); }
+.cajas .cambia dt { color: inherit; }
+.cajas .sin-cajas, .traza-sale .nada { font: 400 .9375rem/1.6 var(--letra-texto); color: var(--claro-suave); }
+.cajas .sin-cajas { padding-inline: 0; background: none; }
+.traza-sale { min-height: calc(var(--sale) * 1.6rem); }
+.traza-sale p { font: 500 1rem/1.6 var(--letra-codigo); overflow-wrap: anywhere; }
+.traza-dice { min-height: 4.5em; }
+.traza-teclas { display: flex; justify-content: flex-end; gap: .25rem; }
+.traza-teclas .tecla { width: 8.5rem; height: 4rem; }
+.traza-teclas .tecla + .tecla { width: 13rem; }
+
+/* ---------- toca cada parte ---------- */
+
+.zona { border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.zona.de-codigo { padding: 0 .3125rem; margin: 0 -.0625rem; border-radius: .375rem; background: var(--placa-linea); font: inherit; vertical-align: baseline; text-align: left; }
+.zona.de-codigo:hover { background: color-mix(in srgb, var(--elegida) 40%, var(--placa-linea)); }
+.zona.elegida, .zona.de-codigo.elegida { background: var(--elegida); color: var(--tinta-fija); }
+.zona.elegida span { color: inherit; }
+.explora .codigo { line-height: 2.0625rem; }
+.explora .renglon { min-height: 2.0625rem; }
+.explora-dice { min-height: 6.5em; padding: 1rem 1.25rem; border-radius: .75rem; background: var(--placa-honda); font-size: 1rem; line-height: 1.5; }
+.explora-dice code { background: var(--placa); }
+
+.vscode { display: grid; grid-template: 'barra explorador editor' 9.5rem 'barra explorador terminal' 6.75rem 'estado estado estado' 1.875rem / 2.875rem 8.5rem minmax(0, 1fr); gap: 2px; border-radius: .75rem; overflow: hidden; background: var(--placa-linea); }
+.vscode .zona { display: grid; align-content: start; gap: .25rem; padding: .75rem; border-radius: 0; background: var(--placa-honda); font-size: .875rem; line-height: 1.4; text-align: left; overflow: hidden; }
+.vscode .zona:hover { background: color-mix(in srgb, var(--elegida) 22%, var(--placa-honda)); }
+.vscode .zona.elegida { background: var(--elegida); }
+.vscode .zona:focus-visible { outline-offset: -4px; }
+.vscode b { font-weight: 600; }
+.v-barra { grid-area: barra; } .v-explorador { grid-area: explorador; } .v-editor { grid-area: editor; } .v-terminal { grid-area: terminal; }
+.vscode .v-barra { gap: .75rem; justify-items: center; padding-inline: 0; }
+.v-barra i { width: 1.25rem; height: 1.25rem; border-radius: .375rem; background: currentColor; opacity: .55; }
+.v-barra i:first-child { opacity: 1; }
+.v-explorador .dentro { padding-left: .875rem; }
+.v-codigo { font: 500 .875rem/1.5 var(--letra-codigo); overflow-wrap: anywhere; }
+.vscode .v-estado { grid-area: estado; display: flex; justify-content: space-between; align-items: center; padding: 0 .75rem; font-size: .8125rem; }
+
+/* ---------- las vueltas de un for ---------- */
+
+.perillas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; }
+.perilla > div { display: flex; align-items: center; gap: .375rem; }
+.perilla .tecla { width: min(3rem, 9cqi); height: min(3.125rem, 9.4cqi); flex: none; }
+.perilla .tecla.letra .tecla-num { font: 700 min(1.375rem, 5cqi)/1 var(--letra-codigo); }
+.perilla b { min-width: 1.75rem; text-align: center; font: 500 1.25rem/1 var(--letra-codigo); }
+.salto { --lado: min(3rem, (100cqi - 3rem) / var(--cols)); position: relative; display: grid; grid-template-columns: repeat(var(--cols), var(--lado)); padding-top: calc(var(--lado) * .95); }
+.salto > div:not(.saltarin) { display: grid; justify-items: center; gap: .125rem; }
+.salto .tecla { height: calc(var(--lado) * 1.03); cursor: default; }
+.saltarin { position: absolute; left: 0; top: 0; width: var(--lado); display: grid; place-items: center; transform: translateX(calc(var(--x) * 100%)); transition: transform .3s cubic-bezier(.4, 1.3, .6, 1); }
+.saltarin.fuera .saltarin-cara { transform: translateY(-12%); }
+.saltarin-cara { width: 88%; }
+.vueltas-abajo { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
+.vueltas-dice { min-height: 6em; }
+
+/* ---------- la función como máquina ---------- */
+
+.maquina-entradas { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .5rem; }
+.maquina-entradas .tecla { width: 6.75rem; height: 4.25rem; }
+.maquina-entradas .tecla .tecla-num { font-family: var(--letra-codigo); font-size: 1.0625rem; white-space: nowrap; }
+.maquina-pasa { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.maquina-pasa .entra, .maquina-pasa .sale { display: grid; padding: .75rem 1rem; border-radius: .75rem; background: var(--placa-honda); overflow-wrap: anywhere; }
+.maquina-pasa b { font: 500 1.125rem/1.5 var(--letra-codigo); }
+.maquina-pasa .t-nota { color: var(--claro-suave); }
+.maquina-pasa .entra { animation: entra .3s cubic-bezier(.3, .9, .3, 1); }
+.maquina-pasa .sale { background: var(--bien); color: var(--tinta-fija); animation: entra .35s .18s cubic-bezier(.3, .9, .3, 1) both; }
+.maquina-pasa .sale .t-nota { color: inherit; }
+.maquina-dice { grid-column: 1 / -1; }
+@keyframes entra { from { opacity: 0; transform: translateX(-1rem); } }
+
+/* ---------- la lista como fila de teclas ---------- */
+
+.fila-teclas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .125rem; }
+.fila-teclas > * { --m: min(1rem, 4.4cqi); }
+.fila-teclas .tecla { height: calc(5.25 * var(--m)); }
+.fila-teclas .tecla-num { font-family: var(--letra-codigo); }
+.fila-dice { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.fila-dice > div { padding: .625rem 1rem; border-radius: .75rem; background: var(--placa-honda); font: 500 1rem/1.6 var(--letra-codigo); overflow-wrap: anywhere; }
+.fila-dice dt { color: var(--claro-suave); }
+.fila-aviso { min-height: 3em; }
+.fila-controles { display: flex; gap: .25rem; }
+.fila-controles .tecla { flex: 1; height: 4.5rem; }
+.fila-controles .tecla-num { font-family: var(--letra-codigo); }
+
+@media (width < 1181px) {
+  .traza, .explora, .vueltas, .maquina, .fila-lista { padding: 1rem; }
+  .traza .renglon { padding-left: 2.125rem; }
+  .traza-teclas .tecla { flex: 1 1 0; width: auto; }
+  .traza-teclas .tecla + .tecla { flex: 1.6 1 0; width: auto; }
+  .explora .codigo, .explora .renglon { line-height: 1.9375rem; min-height: 1.9375rem; }
+  .vscode { grid-template-columns: 2.25rem 6.25rem minmax(0, 1fr); }
+  .vscode .zona { padding: .625rem .5rem; }
+  .vscode .v-barra { padding-inline: 0; }
+  .perilla { justify-self: center; }
+  .perilla b { min-width: 1.25rem; font-size: 1.125rem; }
+  .salto { --lado: calc((100cqi - 2rem) / var(--cols)); }
+  .vueltas-abajo { flex-direction: column; align-items: stretch; }
+  .vueltas-dice { min-height: 4.5em; }
+  .maquina-entradas { display: grid; grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr)); }
+  .maquina-entradas .tecla { width: auto; }
+}

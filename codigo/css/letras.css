@@ -1,0 +1,8 @@
+/* Letras de la app. Son libres y vienen de Google Fonts. Sus licencias están en letras/LICENCIAS.txt */
+@font-face { font-family: 'National Park'; font-weight: 200 800; font-display: swap; src: url(../letras/national-park.woff2) format('woff2'); }
+@font-face { font-family: 'Figtree'; font-weight: 300 900; font-display: swap; src: url(../letras/figtree.woff2) format('woff2'); }
+@font-face { font-family: 'Red Hat Mono'; font-weight: 300 700; font-display: swap; src: url(../letras/red-hat-mono.woff2) format('woff2'); }
+@font-face { font-family: 'Tektur'; font-weight: 400 900; font-display: swap; src: url(../letras/tektur.woff2) format('woff2'); }
+@font-face { font-family: 'Lilita One'; font-weight: 400; font-display: swap; src: url(../letras/lilita-one.woff2) format('woff2'); }
+@font-face { font-family: 'Zilla Slab'; font-weight: 700; font-display: swap; src: url(../letras/zilla-slab.woff2) format('woff2'); }
+@font-face { font-family: 'Lexend'; font-weight: 100 900; font-display: swap; src: url(../letras/lexend.woff2) format('woff2'); }
