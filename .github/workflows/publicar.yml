@@ -1,0 +1,46 @@
+# Abre tecla.zip, publica la app y deja el código a la vista en la carpeta codigo.
+# En el repositorio va en .github/workflows/publicar.yml
+name: Publicar Tecla
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicado.outputs.page_url }}
+    steps:
+      - name: Traer el repositorio
+        uses: actions/checkout@v4
+      - name: Abrir el paquete
+        run: |
+          rm -rf codigo
+          unzip -q tecla.zip -d codigo
+      - name: Preparar la página
+        uses: actions/configure-pages@v5
+      - name: Subir la app
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: codigo
+      - name: Publicar
+        id: publicado
+        uses: actions/deploy-pages@v5
+      - name: Guardar el código
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A codigo
+          git diff --cached --quiet || { git commit -q -m 'Código al día' && git push -q; }
