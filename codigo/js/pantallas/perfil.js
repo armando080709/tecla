@@ -140,13 +140,15 @@ function vidasYMonedas(e, grande) {
     v.faltan > 0 && el('p.t-nota.t-suave.regresa', null, `La próxima regresa en ${espera(v.faltan)}`),
     el('p.entre', null, dibujo('moneda'), el('b', null, plural(e.monedas, 'moneda', 'monedas'))),
     teclaDeVida(e),
-    el('p.t-nota.t-suave', null, 'Las monedas se ganan aprendiendo. Aquí nunca se usa dinero real.'));
+    el('p.t-nota.t-suave', null, 'Las monedas se ganan aprendiendo. No se compran con dinero.'));
 }
 
 const paraInstalar = (grande) => sePuedeInstalar() && el('section.para-instalar', null,
   el(`h2.${grande ? 't-subtitulo' : 't-titulo'}`, null, 'Instala Tecla'),
   el('p', null, 'Queda con su propio ícono y se abre sin internet.'),
   tecla({ ancho: 300, num: 'Instalar', onclick: instalar }));
+
+const privacidad = () => el('p.enlaces', null, el('a.enlace', { href: 'privacidad.html' }, 'Aviso de privacidad'));
 
 // ---------- pantalla ----------
 
@@ -160,10 +162,10 @@ export const perfil = () => ({
       grande ? cabecera('perfil') : el('header.cabecera', null, cuentas(e)),
       grande
         ? el('main.perfil-cuerpo', { id: 'principal', tabindex: '-1' },
-          el('div.perfil-lado', null, quienEres(e), vidasYMonedas(e, true), avance(e, true), paraInstalar(true)),
+          el('div.perfil-lado', null, quienEres(e), vidasYMonedas(e, true), avance(e, true), paraInstalar(true), privacidad()),
           el('div.perfil-centro', null, tarjetaDeRacha(e, true), coleccion(e)))
         : el('main.perfil-cuerpo', { id: 'principal', tabindex: '-1' },
-          quienEres(e), tarjetaDeRacha(e, false), coleccion(e), avance(e, false), vidasYMonedas(e, false), paraInstalar(false)),
+          quienEres(e), tarjetaDeRacha(e, false), coleccion(e), avance(e, false), vidasYMonedas(e, false), paraInstalar(false), privacidad()),
       !grande && menuDeAbajo('perfil'));
   }
 });

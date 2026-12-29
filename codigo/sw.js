@@ -2,7 +2,7 @@
 // La primera vez guarda todos los archivos. Después siempre abre lo guardado, y cuando hay una versión nueva la app avisa.
 
 // <lista> La escribe herramientas/lista-sin-internet.mjs. No la cambies a mano.
-const VERSION = 'f2a1f0091888';
+const VERSION = '3173ce2e4156';
 const ARCHIVOS = [
   'contenido/etapa-1/1-1.js',
   'contenido/etapa-1/1-2.js',
@@ -34,7 +34,15 @@ const ARCHIVOS = [
   'img/esc.webp',
   'img/icono-192.png',
   'img/icono-512.png',
+  'img/icono-alberca.webp',
+  'img/icono-jacaranda.webp',
+  'img/icono-limon.webp',
   'img/icono-lleno-512.png',
+  'img/icono-mango.webp',
+  'img/icono-noche.webp',
+  'img/icono-original.webp',
+  'img/icono-susto.webp',
+  'img/icono-tinta.webp',
   'img/logro-1.webp',
   'img/logro-2.webp',
   'img/logro-3.webp',
@@ -86,6 +94,7 @@ const ARCHIVOS = [
   'js/editor.js',
   'js/ejecutor.js',
   'js/estado.js',
+  'js/iconos.js',
   'js/instalar.js',
   'js/interactivos/caminata.js',
   'js/interactivos/camino.js',
@@ -105,6 +114,7 @@ const ARCHIVOS = [
   'js/pantallas/proyecto.js',
   'js/partida.js',
   'js/piezas.js',
+  'js/premium.js',
   'js/reglas.js',
   'js/sonidos.js',
   'js/tema.js',
@@ -115,7 +125,8 @@ const ARCHIVOS = [
   'letras/red-hat-mono.woff2',
   'letras/tektur.woff2',
   'letras/zilla-slab.woff2',
-  'manifest.webmanifest'
+  'manifest.webmanifest',
+  'privacidad.html'
 ];
 // </lista>
 
@@ -149,6 +160,7 @@ self.addEventListener('fetch', (ev) => {
 
 async function deLaApp(request) {
   const cajon = await caches.open(CAJON);
-  const guardado = await cajon.match(request.mode === 'navigate' ? 'index.html' : request, { ignoreSearch: true });
+  const aLaApp = request.mode === 'navigate' && !new URL(request.url).pathname.endsWith('/privacidad.html');
+  const guardado = await cajon.match(aLaApp ? 'index.html' : request, { ignoreSearch: true });
   return guardado ?? fetch(request);
 }

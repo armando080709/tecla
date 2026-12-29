@@ -1,5 +1,5 @@
 // Instalar la app, guardarla para usarla sin internet y avisar cuando hay una versión nueva.
-import { aviso } from './dom.js';
+import { aviso, android } from './dom.js';
 
 let pregunta = null; // lo que da el navegador cuando la app se puede instalar
 let alCambiar = () => {};
@@ -32,7 +32,7 @@ export function prepararInstalacion(repintar) {
 const CADA = 60 * 60 * 1000;
 
 export async function guardarParaSinInternet() {
-  if (window.top !== window) return;
+  if (window.top !== window || android()) return;
   const sw = navigator.serviceWorker;
   if (!sw) return;
 

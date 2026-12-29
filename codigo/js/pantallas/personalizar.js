@@ -1,12 +1,19 @@
-// Personalizar: colores, letra, tamaño, modo, sonido y animaciones. Todo cambia al momento y es gratis.
-import { el, tecla, dibujo, imagen, aviso } from '../dom.js';
+// Personalizar: colores, letra, tamaño, modo, sonido y animaciones. Todo cambia al momento.
+// Sin Premium se puede usar un juego de colores, dos letras y todo lo de tamaño, modo, sonido y animaciones.
+import { el, tecla, dibujo, imagen, aviso, android } from '../dom.js';
 import { ver, cambiar } from '../estado.js';
 import { JUEGOS, PARTES, PINTURAS, juegoDe, pintar } from '../colores.js';
 import { LETRAS, animaciones } from '../tema.js';
-import { NIVELES, NOMBRE_NIVEL, ajustesOriginales } from '../reglas.js';
+import { NIVELES, NOMBRE_NIVEL, GRATIS, ajustesOriginales } from '../reglas.js';
+import { ICONOS } from '../iconos.js';
+import { misAjustes, ofrecerPremium, tienePremium } from '../premium.js';
 import { anchoGrande } from '../piezas.js';
 import { sonar } from '../sonidos.js';
 import { codigoFijo } from '../editor.js';
+
+/** Hace lo que se pidió, o muestra Premium si es de Premium y todavía no lo tiene. */
+const conPremium = (hacer, gratis = false) => (gratis || tienePremium() ? hacer : ofrecerPremium);
+const candado = () => el('span.candado', { role: 'img', 'aria-label': 'Premium' }, dibujo('candado'));
 
 const ajustar = (cambios) => cambiar((e) => { Object.assign(e.ajustes, cambios); });
 
@@ -18,14 +25,15 @@ const miniTeclado = (j) => el('span.mini', { 'aria-hidden': 'true' },
   imagen('mini-base.webp', 'mini-base'),
   ['placa', 'hecha', 'sigue', 'elegida', 'porhacer'].map((capa) => el(`i.capa-${capa}`, { style: { '--tono': j[capa] } })));
 
-function tarjeta({ j, nombre, nota, enUso, alTocar }) {
-  return el('li', null, el('button.juego', { type: 'button', 'aria-pressed': String(enUso), style: { '--fondo': j.fondo, '--letra': j.tinta }, onclick: alTocar },
-    miniTeclado(j), el('b', null, nombre), el('span', null, enUso ? 'En uso' : nota)));
+function tarjeta({ j, nombre, nota, enUso, alTocar, gratis = false }) {
+  const cerrada = !gratis && !tienePremium();
+  return el('li', null, el('button.juego', { type: 'button', 'aria-pressed': String(enUso), style: { '--fondo': j.fondo, '--letra': j.tinta }, onclick: conPremium(alTocar, gratis) },
+    miniTeclado(j), el('b', null, cerrada && candado(), nombre), el('span', null, enUso ? 'En uso' : nota)));
 }
 
 function juegos(a) {
   return el('ul.caja-dentro.juegos', null,
-    Object.entries(JUEGOS).map(([id, j]) => tarjeta({ j, nombre: j.nombre, nota: j.nota, enUso: a.juego === id, alTocar: () => ajustar({ juego: id }) })),
+    Object.entries(JUEGOS).map(([id, j]) => tarjeta({ j, nombre: j.nombre, nota: j.nota, enUso: a.juego === id, gratis: GRATIS.juegos.includes(id), alTocar: () => ajustar({ juego: id }) })),
     tarjeta({
       j: a.tuyo ? juegoDe({ juego: 'tuyo', tuyo: a.tuyo }) : SIN_PINTAR,
       nombre: 'El tuyo', nota: a.tuyo ? 'Tus colores' : 'Píntalo aquí abajo', enUso: a.juego === 'tuyo',
@@ -50,7 +58,7 @@ const muestra = () => el('div.muestra', { inert: true, 'aria-hidden': 'true' },
 
 // ---------- las teclas de cada opción ----------
 
-const grupo = (titulo, nota, { clase = '', columnas, id }, teclas) => el('section', { class: `grupo ${clase}`, id, role: 'group', 'aria-label': titulo },
+const grupo = (titulo, nota, { clase = '', columnas, id }, teclas) => el('section', { class: `grupo ${clase}`, id, role: 'group', 'aria-label': [titulo].flat().filter((x) => typeof x === 'string').join('') },
   el('div.grupo-titulo', null, el('h2.t-subtitulo', null, titulo), nota && el('p.t-nota.claro-suave', null, nota)),
   [teclas].flat().length > 0 && el('div.grupo-teclas', { style: { '--n': columnas[0], '--n-tel': columnas[1] } }, teclas));
 
@@ -70,21 +78,22 @@ const SONIDOS = [['clic', 'Clic', '#1f6bdd'], ['toc', 'Toc', '#8a5a33'], ['suave
 let parte = 'hecha'; // la parte que se está pintando
 
 function tablero(a, repintar) {
+  const premium = tienePremium();
   const puestas = juegoDe(a).pinturas;
   return el('div.placa.tablero', null,
     el('div.pintura', null,
-      grupo('Pinta una parte', 'Elige qué quieres pintar y después el color. Se guarda en El tuyo.', { columnas: [4, 2], id: 'pintar' },
+      grupo([!premium && candado(), 'Pinta una parte'], 'Elige qué quieres pintar y después el color. Se guarda en El tuyo.', { columnas: [4, 2], id: 'pintar' },
         Object.entries(PARTES).map(([id, nombre]) => opcion(id === parte, nombre, () => { parte = id; repintar(); }, { ancho: 300 }))),
       el('div.grupo-teclas.pinturas', { role: 'group', 'aria-label': `Color para ${PARTES[parte]}`, style: { '--n': 12, '--n-tel': 6 } },
         Object.entries(PINTURAS).map(([id, [nombre, color]]) => {
           const puesta = puestas[parte] === id;
           return tecla({
             ancho: 100, style: { '--tono': color }, presionada: puesta, 'aria-pressed': String(puesta), 'aria-label': nombre, title: nombre, num: puesta && dibujo('palomita'),
-            onclick: () => ajustar({ tuyo: pintar(ver().ajustes, parte, id), juego: 'tuyo' })
+            onclick: conPremium(() => ajustar({ tuyo: pintar(ver().ajustes, parte, id), juego: 'tuyo' }))
           });
         }))),
     grupo('Tipo de letra', 'Cambia los títulos y las teclas. Fácil de leer cambia todo el texto.', { columnas: [6, 2] },
-      Object.entries(LETRAS).map(([id, l]) => opcion(a.letra === id, l.nombre, () => ajustar({ letra: id }), { style: vista(VISTA[id]) }))),
+      Object.entries(LETRAS).map(([id, l]) => opcion(a.letra === id, [!premium && !GRATIS.letras.includes(id) && candado(), l.nombre], conPremium(() => ajustar({ letra: id }), GRATIS.letras.includes(id)), { style: vista(VISTA[id]) }))),
     el('div.grupos', null,
       grupo('Tamaño del texto', null, { columnas: [3, 3], clase: 'mitad' },
         [['chico', 'Chico', 0.85], ['normal', 'Normal', 1.05], ['grande', 'Grande', 1.3]].map(([id, nombre, escala]) =>
@@ -98,6 +107,44 @@ function tablero(a, repintar) {
       grupo('Animaciones', null, { columnas: [2, 2], clase: 'un-tercio' },
         [['todas', 'Todas'], ['pocas', 'Pocas']].map(([id, nombre]) => opcion(animaciones(a) === id, nombre, () => ajustar({ animaciones: id }))))));
 }
+
+// ---------- íconos y widgets: solo en la app de Android ----------
+
+let iconoPuesto = null;
+let otraVez = () => {}; // vuelve a dibujar la pantalla
+
+function elegirIcono(id) {
+  if (iconoPuesto === id) return;
+  iconoPuesto = id;
+  android().ponerIcono(id);
+  otraVez();
+  aviso('Listo. El ícono cambia cuando sales de la app. Tu teléfono puede tardar unos segundos.', { dura: 7000 });
+}
+
+function iconos() {
+  const premium = tienePremium();
+  iconoPuesto ??= android().icono();
+  return el('section', null,
+    el('h2.t-titulo', null, 'Ícono de la app'),
+    el('div.caja', null, el('ul.caja-dentro.iconos', null, Object.entries(ICONOS).map(([id, x]) => el('li', null,
+      el('button.icono', { type: 'button', 'aria-pressed': String(iconoPuesto === id), onclick: conPremium(() => elegirIcono(id), id === 'original') },
+        imagen(`icono-${id}.webp`), el('b', null, !premium && id !== 'original' && candado(), x.nombre)))))));
+}
+
+const widgets = () => el('section', null,
+  el('h2.t-titulo', null, 'Widgets'),
+  el('div.caja', null, el('div.caja-dentro.widgets', null,
+    el('p', null, 'Ponlos en la pantalla de inicio de tu teléfono. Usan los colores que elegiste.'),
+    [['racha', 'Tu racha', 'Tus días seguidos'], ['sigue', 'Lo que sigue', 'Abre tu lección']].map(([id, nombre, dice]) => tecla({
+      ancho: 300, num: [!tienePremium() && candado(), nombre], nom: dice,
+      onclick: conPremium(() => {
+        if (!android().ponerWidget(id)) aviso('Mantén presionada tu pantalla de inicio, toca Widgets y busca Tecla.', { dura: 9000 });
+      })
+    })))));
+
+const franjaPremium = () => el('div.placa.franja-premium', null,
+  el('div', null, el('p.t-subtitulo', null, 'Hazla a tu gusto con Premium'), el('p.claro-suave', null, 'Lo que tiene candado se abre con un solo pago. Aprender es gratis siempre.')),
+  tecla({ ancho: 250, tono: 'sigue', num: 'Ver Premium', onclick: ofrecerPremium }));
 
 // ---------- pantalla ----------
 
@@ -116,7 +163,8 @@ export const personalizar = ({ repintar }) => ({
     if (ev.key === 'Escape') salir();
   },
   dibujar() {
-    const { ajustes: a } = ver();
+    const a = misAjustes();
+    otraVez = repintar;
     const grande = anchoGrande.matches;
     const original = tecla({ ancho: 300, clase: 'volver-original', num: 'Volver al original', onclick: volverAlOriginal });
     return el('div.pantalla.personalizar', { dataset: { clave: grande ? 'grande' : 'chica' } },
@@ -126,10 +174,12 @@ export const personalizar = ({ repintar }) => ({
       el('main', { id: 'principal', tabindex: '-1' },
         el('h1.t-titulo-grande', null, 'Personaliza la app'),
         el('p', null, 'Lo que toques cambia al momento y se guarda en este dispositivo.'),
+        !tienePremium() && franjaPremium(),
         el('div.colores-y-muestra', null,
           el('section', null, el('h2.t-titulo', null, 'Colores'), el('div.caja', null, juegos(a))),
           el('section', null, el('h2.t-titulo', null, 'Así se ve'), muestra())),
         el('div.caja', null, el('div.caja-dentro', null, tablero(a, repintar))),
+        android() && el('div.solo-android', null, iconos(), widgets()),
         !grande && original));
   }
 });

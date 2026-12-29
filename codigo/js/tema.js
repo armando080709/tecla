@@ -40,6 +40,8 @@ export function pintarBarraDelSistema() {
   const fondo = getComputedStyle(document.documentElement).getPropertyValue(document.body.dataset.fondo === 'hoja' ? '--hoja' : '--tapete').trim();
   document.querySelector('meta[name="theme-color"]').content = fondo;
   document.documentElement.style.background = fondo;
+  const rgb = getComputedStyle(document.documentElement).backgroundColor.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+  if (rgb) window.TeclaAndroid?.barra(+rgb[1], +rgb[2], +rgb[3]);
   try {
     localStorage.setItem('tecla.fondo', fondo);
   } catch {

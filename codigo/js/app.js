@@ -6,6 +6,7 @@ import { vidasAhora, diaDe } from './reglas.js';
 import { sonar } from './sonidos.js';
 import { anchoGrande } from './piezas.js';
 import { guardarParaSinInternet, prepararInstalacion } from './instalar.js';
+import { misAjustes, prepararPremium, ponerWidgets } from './premium.js';
 import { mapa } from './pantallas/mapa.js';
 import { leccion } from './pantallas/leccion.js';
 import { examen } from './pantallas/examen.js';
@@ -85,8 +86,9 @@ anchoGrande.addEventListener('change', repintar);
 // ---------- lo que cambia solo ----------
 
 let avisado = false;
-escuchar((e) => {
-  aplicarTema(e.ajustes);
+escuchar(() => {
+  aplicarTema(misAjustes());
+  ponerWidgets();
   repintar();
   ponerReloj();
   if (!seGuarda() && !avisado) {
@@ -148,8 +150,12 @@ document.addEventListener('click', (ev) => {
 
 // ---------- arranque ----------
 
-aplicarTema(ver().ajustes);
+aplicarTema(misAjustes());
 prepararInstalacion(repintar);
+prepararPremium(() => {
+  aplicarTema(misAjustes());
+  repintar();
+});
 ponerReloj();
 ir();
 navigator.storage?.persist?.();

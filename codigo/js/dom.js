@@ -87,6 +87,7 @@ const DIBUJOS = {
   corazon: '<path fill="currentColor" d="m12 21.2-8.4-8.3c-2.5-2.5-2.4-6.5.2-8.7 2.4-2 5.9-1.7 8.2.9 2.3-2.6 5.8-2.9 8.2-.9 2.6 2.2 2.7 6.2.2 8.7z"/>',
   moneda: '<circle cx="12" cy="12" r="11" fill="#c98a00"/><circle cx="12" cy="11" r="10" fill="#ffc233"/><rect x="7.6" y="6.6" width="8.8" height="8.8" rx="2.4" fill="#c98a00"/>',
   palomita: '<path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  candado: '<rect x="4" y="10.5" width="16" height="11" rx="2.6" fill="currentColor"/><path d="M7.75 11V7.5a4.25 4.25 0 0 1 8.5 0V11" fill="none" stroke="currentColor" stroke-width="2.6"/>',
   play: '<path d="M7 3.5v17L21 12z" fill="currentColor"/>',
   cruz: '<rect x="8.5" y="2" width="7" height="20" rx="1.5" fill="currentColor"/><rect x="2" y="8.5" width="20" height="7" rx="1.5" fill="currentColor"/>',
   borrar: '<path d="M8.6 5.5h10.9a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H8.6L3 12zM11 9.3l5.4 5.4M16.4 9.3 11 14.7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -163,6 +164,9 @@ export function ventana({ titulo, clase = '', alCerrar, contenido = [], teclas =
 /** true cuando está abierta como página privada dentro de Claude. Ahí no se puede instalar, ni poner videos adentro, ni bajar archivos sin pedirlo. */
 export const enClaude = () => typeof window.claude?.use === 'function';
 
+/** Lo que ofrece la app de Android (herramientas/android). undefined en el navegador. */
+export const android = () => window.TeclaAndroid;
+
 /** Guarda un archivo en las descargas del dispositivo. Da true, o un texto que dice por qué no se pudo. */
 export async function bajarArchivo(nombre, texto, tipo) {
   if (enClaude()) {
@@ -172,6 +176,13 @@ export async function bajarArchivo(nombre, texto, tipo) {
     } catch (e) {
       return e?.code === 'declined' ? 'No se guardó el archivo.' : 'Aquí no se pudo guardar el archivo. Abre este enlace en Chrome y vuelve a intentarlo.';
     }
+  }
+  if (android()) {
+    const como = await new Promise((listo) => {
+      window.alGuardarEnAndroid = listo;
+      android().guardar(nombre, texto, tipo);
+    });
+    return como === 'listo' || (como === 'cancelado' ? 'No se guardó el archivo.' : 'No se pudo guardar el archivo ahí. Vuelve a intentarlo y elige otra carpeta.');
   }
   const url = URL.createObjectURL(new Blob([texto], { type: tipo }));
   el('a', { href: url, download: nombre }).click();

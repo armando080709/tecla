@@ -48,6 +48,19 @@ export function ajustesOriginales() {
   };
 }
 
+/** Lo que se puede elegir sin Premium. "Fácil de leer" es gratis para que cualquiera pueda leer bien. */
+export const GRATIS = { juegos: ['sandia'], letras: ['redonda', 'facil'] };
+
+/** Sin Premium, lo que sea de Premium se ve como el original. No cambia lo guardado. */
+export function ajustesQueSeVen(ajustes, premium) {
+  if (premium) return ajustes;
+  return {
+    ...ajustes,
+    juego: GRATIS.juegos.includes(ajustes.juego) ? ajustes.juego : 'sandia',
+    letra: GRATIS.letras.includes(ajustes.letra) ? ajustes.letra : 'redonda'
+  };
+}
+
 const esObjeto = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 
 /** Completa lo que falte y quita lo que no tenga sentido, para que un guardado viejo o dañado no rompa la app. */
